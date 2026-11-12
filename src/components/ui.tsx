@@ -47,8 +47,8 @@ export function DemoNotice() {
   return (
     <div className="notice">
       <span className="dot" />
-      Demo workspace · Sample investigations only. AI analysis and verification
-      are coming in Phase 2.
+      Sample report · Hand-written demonstration only. No AI analysis or tests
+      were performed on this example.
     </div>
   );
 }

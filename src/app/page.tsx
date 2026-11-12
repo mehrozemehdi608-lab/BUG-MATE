@@ -17,37 +17,37 @@ const features = [
     icon: Braces,
     title: "Multi-Language Support",
     text: "A familiar workspace for Python, C++, Java, JavaScript, and TypeScript.",
-    tag: "Editor available",
+    tag: "Five languages",
   },
   {
     icon: ScanLine,
     title: "AI Root Cause Analysis",
     text: "Understand the why behind the error, with a focused investigation.",
-    tag: "Phase 2",
+    tag: "Provider configuration required",
   },
   {
     icon: Workflow,
     title: "Smart Code Fixes",
     text: "Review minimal, explainable patches that target the actual problem.",
-    tag: "Phase 2",
+    tag: "Provider configuration required",
   },
   {
     icon: GitCompareArrows,
     title: "Side-by-Side Code Comparison",
     text: "See exactly what changes, with original and suggested code together.",
-    tag: "Demo available",
+    tag: "Available",
   },
   {
     icon: FileText,
     title: "Debugging Reports",
-    text: "Keep the context, reasoning, and proposed solution in one place.",
-    tag: "Demo available",
+    text: "Keep reasoning and proposed changes in temporary session reports.",
+    tag: "Available",
   },
   {
     icon: ShieldCheck,
     title: "Verification Tracking",
     text: "Know what was checked, what passed, and what still needs testing.",
-    tag: "Demo available",
+    tag: "Available",
   },
 ];
 export default function Home() {
@@ -90,7 +90,7 @@ export default function Home() {
                 <Check size={14} /> Browser-local code input
               </span>
               <span>
-                <Circle size={8} /> AI engine coming in Phase 2
+                <Circle size={8} /> AI provider configuration required
               </span>
             </div>
           </div>
@@ -159,9 +159,9 @@ export default function Home() {
                 <p>
                   {
                     [
-                      "Paste code or open a source file locally.",
+                      "Paste code or inspect a source file or project ZIP.",
                       "Add the error and the context that matters.",
-                      "AI investigation is planned for Phase 2.",
+                      "Request a structured analysis from the configured provider.",
                       "Explore an example diff and verification report.",
                     ][i]
                   }
@@ -177,8 +177,9 @@ export default function Home() {
               <h2>Everything in context.</h2>
             </div>
             <p>
-              A focused foundation today.
-              <br />A smarter debugging engine next.
+              A focused investigation workspace.
+              <br />
+              Review AI suggestions with transparent evidence.
             </p>
           </div>
           <div className="features">
@@ -206,7 +207,7 @@ export default function Home() {
       </main>
       <footer className="container">
         <Logo />
-        <span>© 2026 BUG MATE · Phase 1 foundation</span>
+        <span>© 2026 BUG MATE · Phase 2 debugging workspace</span>
         <LinkFooter />
       </footer>
     </>

@@ -45,7 +45,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             </Link>
           </div>
           <span>
-            <span className="dot" /> Phase 1 · Foundation
+            <span className="dot" /> Phase 2 · Debugging engine
           </span>
         </div>
       </aside>
@@ -59,7 +59,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 "Investigation details"}
             </span>
           </span>
-          <span className="badge">LOCAL DEMO</span>
+          <span className="badge">PRIVATE WORKSPACE</span>
         </div>
         <main className="dashboard-main">{children}</main>
         <div className="app-footer">

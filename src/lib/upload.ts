@@ -1,10 +1,12 @@
-export const MAX_SOURCE_BYTES = 1024 * 1024;
+import { detectLanguage } from "./engine/languages.ts";
+import { defaultLimits } from "./engine/security.ts";
+export const MAX_SOURCE_BYTES = defaultLimits.fileBytes;
 export function validateSourceFile(name: string, size: number): string | null {
-  if (/\.zip$/i.test(name))
-    return "ZIP processing is planned for Phase 2. Upload an individual source file instead.";
-  if (!/\.(py|cpp|cc|cxx|h|hpp|java|js|jsx|ts|tsx)$/i.test(name))
-    return "Choose a Python, C++, Java, JavaScript, or TypeScript source file.";
-  if (size > MAX_SOURCE_BYTES) return "Source files must be 1 MB or smaller.";
+  const zip = /\.zip$/i.test(name);
+  if (!zip && !detectLanguage(name))
+    return "Choose a Python, C++, Java, JavaScript, or TypeScript source file, or ZIP.";
+  if (size > (zip ? defaultLimits.uploadBytes : MAX_SOURCE_BYTES))
+    return "File exceeds the configured size limit.";
   if (size === 0) return "This file is empty.";
   return null;
 }

@@ -1,6 +1,7 @@
-import type { Investigation } from "@/types/investigation";
-export interface InvestigationStorage {
-  list(): Promise<Investigation[]>;
-  save(record: Investigation): Promise<void>;
+import type { DebugReport } from "@/lib/engine/schemas";
+export interface PersistentInvestigationStorage {
+  list(ownerId: string): Promise<DebugReport[]>;
+  save(ownerId: string, record: DebugReport): Promise<void>;
+  delete(ownerId: string, id: string): Promise<void>;
 }
-// No source code persistence is enabled in Phase 1.
+// Future PostgreSQL adapters must scope every query by authenticated owner ID.

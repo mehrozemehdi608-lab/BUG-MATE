@@ -1,10 +1,6 @@
-import type { Investigation, ProgrammingLanguage } from "@/types/investigation";
-export interface AnalysisInput {
-  code: string;
-  language: ProgrammingLanguage;
-  error: string;
+import type { AnalysisInput } from "../../lib/engine/input.ts";
+export interface AnalysisProvider {
+  name: string;
+  model: string;
+  analyze(input: AnalysisInput, signal?: AbortSignal): Promise<unknown>;
 }
-export interface AIService {
-  analyze(input: AnalysisInput): Promise<Investigation>;
-}
-// Phase 2 boundary. No provider is configured or called in Phase 1.

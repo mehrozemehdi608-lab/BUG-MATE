@@ -1,3 +1,5 @@
+import { RecentInvestigations } from "@/components/recent-investigations";
+import { ProviderStatusPanel } from "@/components/provider-status";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -6,7 +8,7 @@ import {
   ShieldCheck,
   Terminal,
 } from "lucide-react";
-import { Action, DemoNotice, PageHeading } from "@/components/ui";
+import { Action, PageHeading } from "@/components/ui";
 import { demoInvestigations } from "@/lib/demo";
 import { languages } from "@/config/app";
 export default function Dashboard() {
@@ -23,7 +25,10 @@ export default function Dashboard() {
           New Investigation
         </Action>
       </div>
-      <DemoNotice />
+      <div className="notice">
+        Phase 2 workspace · Real analysis requires server provider
+        configuration. Example reports below remain demo data.
+      </div>
       <section className="workspace-banner">
         <div>
           <span className="eyebrow">START WITH THE CONTEXT</span>
@@ -37,9 +42,10 @@ export default function Dashboard() {
         </div>
         <Terminal size={100} strokeWidth={0.7} />
       </section>
+      <RecentInvestigations />
       <div className="section-top compact">
         <h2>
-          Recent investigations <span className="badge">DEMO DATA</span>
+          Sample investigations <span className="badge">DEMO DATA</span>
         </h2>
         <Link href="/dashboard/history">
           View all <ArrowUpRight size={15} />
@@ -80,17 +86,18 @@ export default function Dashboard() {
           <h3>
             <ShieldCheck size={18} /> Application status
           </h3>
+          <ProviderStatusPanel />
           <div className="status-row">
-            <span>Local editor & source uploads</span>
+            <span>Editor & safe source/ZIP inspection</span>
             <span className="good">Available</span>
           </div>
           <div className="status-row">
-            <span>AI analysis & verification</span>
-            <span className="muted">Phase 2</span>
+            <span>JS/TS syntax diagnostics</span>
+            <span className="good">Available · no execution</span>
           </div>
           <div className="status-row">
-            <span>Persistent history</span>
-            <span className="muted">Planned</span>
+            <span>History storage</span>
+            <span className="muted">Temporary browser session</span>
           </div>
         </section>
       </div>

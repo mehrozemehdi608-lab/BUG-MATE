@@ -1,4 +1,6 @@
 "use client";
+import { ProviderStatusPanel } from "./provider-status";
+
 import { useSyncExternalStore } from "react";
 import { PageHeading } from "./ui";
 export function Settings() {
@@ -38,13 +40,12 @@ export function Settings() {
         </section>
         <section className="panel padded">
           <h3>AI provider</h3>
-          <div className="status-row">
-            <span>Configuration status</span>
-            <span className="badge">NOT CONFIGURED</span>
-          </div>
+          <ProviderStatusPanel />
           <p>
-            AI analysis will be enabled in Phase 2. Provider credentials will be
-            managed server-side; no API keys are collected here.
+            API credentials are kept on the server. Uploads are inspected in
+            memory. Explicit consent is required before sending code to the
+            provider. Workspace access tokens are held only in the editor
+            component memory.
           </p>
         </section>
         <section className="panel padded">
@@ -53,7 +54,7 @@ export function Settings() {
           </h3>
           <p>
             Accounts, synced history, and personal preferences are not available
-            in Phase 1.
+            yet.
           </p>
         </section>
         <section className="panel padded">
@@ -61,11 +62,11 @@ export function Settings() {
           <p>Stop Guessing. Start Debugging.</p>
           <div className="status-row">
             <span>Version</span>
-            <span>0.1.0 · Foundation</span>
+            <span>0.2.0 · AI debugging engine</span>
           </div>
           <div className="status-row">
             <span>Code handling</span>
-            <span>Browser-local, no execution</span>
+            <span>Server inspection & provider analysis; no execution</span>
           </div>
         </section>
       </div>
