@@ -8,7 +8,7 @@ import {
 import { getLimits, AppError } from "../../lib/engine/security.ts";
 import { parseAnalysisInput } from "../../lib/engine/input.ts";
 import { finalizeReport } from "../../lib/engine/report.ts";
-import { createProvider } from "./openai.ts";
+import { createProvider } from "./provider.ts";
 import type { AnalysisProvider } from "./types.ts";
 export function createAnalyzeHandler(
   providerFactory: () => AnalysisProvider = createProvider,

@@ -1,4 +1,4 @@
-import { providerConfiguration } from "@/services/ai/openai";
+import { providerConfiguration } from "@/services/ai/provider";
 import { getLimits } from "@/lib/engine/security";
 import { jsonResponse } from "@/lib/engine/http";
 export const dynamic = "force-dynamic";

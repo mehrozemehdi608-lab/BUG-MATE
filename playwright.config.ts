@@ -17,6 +17,9 @@ export default defineConfig({
     env: {
       BUG_MATE_ACCESS_TOKEN:
         process.env.BUG_MATE_TEST_TOKEN ?? "test-only-workspace-token",
+      AI_PROVIDER: "gemini",
+      GEMINI_API_KEY: "",
+      GEMINI_MODEL: "gemini-2.5-flash-lite",
       OPENAI_API_KEY: "",
       NODE_ENV: "production",
     },

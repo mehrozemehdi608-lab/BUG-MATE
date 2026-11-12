@@ -21,7 +21,8 @@ import {
   combineVerification,
 } from "../src/services/debugging/verification.ts";
 import { createAnalyzeHandler } from "../src/services/ai/handler.ts";
-import { OpenAIProvider, createProvider } from "../src/services/ai/openai.ts";
+import { OpenAIProvider } from "../src/services/ai/openai.ts";
+import { createProvider } from "../src/services/ai/provider.ts";
 import { readBoundedBody, checkAccess } from "../src/lib/engine/http.ts";
 import { makeZip } from "./fixtures/zip-builder.ts";
 import { debuggingFixtures, mockAIReport } from "./fixtures/debugging.ts";

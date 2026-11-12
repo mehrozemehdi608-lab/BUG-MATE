@@ -2,7 +2,7 @@
 
 **Stop Guessing. Start Debugging.**
 
-BUG MATE is a five-language AI debugging workspace built with Next.js App Router, React, TypeScript, Tailwind CSS, Lucide, and Monaco. Phase 2 adds real server-side provider integration, safe project inspection, validated targeted patches, syntax-check evidence, and temporary private browser-session history.
+BUG MATE is a five-language AI debugging workspace built with Next.js App Router, React, TypeScript, Tailwind CSS, Lucide, and Monaco. Phase 3 adds Gemini as the default server-side provider, preserving safe project inspection, validated targeted patches, syntax-check evidence, and temporary private browser-session history.
 
 ## What works
 
@@ -28,17 +28,40 @@ npm run dev
 Open http://localhost:3000. Development binds to loopback. Copy `.env.example` to `.env.local` and configure server-only values:
 
 ```dotenv
-AI_PROVIDER=openai
-OPENAI_API_KEY=<your-provider-api-key>
-OPENAI_MODEL=gpt-4.1-mini
+AI_PROVIDER=gemini
+GEMINI_API_KEY=<add-your-key-privately-in-env-local>
+GEMINI_MODEL=gemini-2.5-flash-lite
 BUG_MATE_ACCESS_TOKEN=<long-random-private-workspace-token>
 ```
 
 Do not paste credentials into source files or use `NEXT_PUBLIC_*` variables. Restart the server after configuration. Enter the workspace access token in the upload/editor panel; it is held only in component memory. Production (`npm start` and Vercel) refuses uploads and analysis until `BUG_MATE_ACCESS_TOKEN` is set. Local development can omit it, but setting it is recommended.
 
-The replaceable `AnalysisProvider` interface currently has an OpenAI adapter using the [Responses API with strict structured output](https://developers.openai.com/api/docs/guides/structured-outputs). The default model is [GPT-4.1 mini](https://developers.openai.com/api/docs/models/gpt-4.1-mini); model access, API billing, and quotas depend on the configured provider account. No key is included and no live-provider success is claimed without a real call. Presence of credentials in Settings is a configuration status, not proof the key works.
+The existing provider interface now uses Google's official `@google/genai` SDK (3.2.0) and the Gemini Developer API by default. OpenAI remains available only when explicitly selected with `AI_PROVIDER=openai`, `OPENAI_API_KEY`, and `OPENAI_MODEL`; no paid OpenAI usage is authorized. There is no provider or model fallback.
 
-The adapter uses `store: false`, no tools, a 45-second timeout, and bounded response/output sizes. This does not override the provider's own data-retention policies. Review the provider's terms and the submitted data. Refusals, timeouts, quota errors, authentication failures, incomplete output, and malformed reports are handled explicitly.
+The default configurable model is `gemini-2.5-flash-lite`. [Google's pricing page](https://ai.google.dev/gemini-api/docs/pricing#gemini-2.5-flash-lite) lists free input/output for its standard API tier as checked November 12, 2026. Availability, model lifecycle and project quotas can change. **Before any live call, confirm your API key's project is Free tier in Google AI Studio and has no linked billing account in Google Cloud Billing.** The application cannot determine billing status from an API key. Never enable billing or switch models to bypass quota. Review pricing again before changing `GEMINI_MODEL`; an arbitrary configured model is not guaranteed free.
+
+An ignored `.env.local` with empty placeholders is prepared locally. Populate only its `GEMINI_API_KEY` value with your existing private key; do not paste it into chat. Keep `AI_PROVIDER=gemini` and the model above. Restart the server. Settings shows provider/model and configuration presence, not live availability. The code does not log credentials or raw provider errors. Google free-tier inputs may be used to improve its products: review [Google's terms](https://ai.google.dev/gemini-api/terms) and submit only non-sensitive code.
+
+Gemini uses JSON Schema structured output followed by strict Zod validation and the unchanged patch-validation pipeline. Inputs include language, source/context files, and the error field containing stack traces and user debugging context. Supporting evidence belongs in the explanation; uncertainty and limitations are required. Corrected files and diffs are generated on the server from exact, unique replacements. No generated code is executed.
+
+Each Gemini analysis is limited to 64 KiB of serialized input, one candidate, 8,192 output tokens and 45 seconds. SDK retries and automatic continuation are disabled; no tools, grounding, caching or paid fallback are configured. Additional local safeguards allow 2 requests/minute and 20/day per server instance (UTC day). These are application safeguards, not promises about Google's current free quotas, and reset across restarts/instances. Google project quotas remain authoritative. A timeout/cancel cannot guarantee Google has stopped processing the request.
+
+Troubleshooting: missing keys return a configuration error; rejected keys/permissions return a safe authentication/configuration message; unavailable models return a model error; HTTP 429 means wait for rate/daily quota reset without upgrading; downtime/timeouts require a later manual retry. Invalid JSON, incomplete output, unsafe edits or schema violations create no report or patch. No repeated automatic requests are sent.
+
+## One controlled live test (prepared, NOT executed)
+
+1. Confirm the project is Free tier, billing is disabled, and the selected model still has a free tier. Add your key privately as above. Obtain explicit approval for this single request before proceeding.
+2. Run `npm run dev`, open `http://localhost:3000/dashboard/new`, and enter the workspace token if configured. Upload a small `average.py` containing:
+
+```python
+def average(values):
+    return sum(values) / len(values)
+```
+
+3. In **What went wrong?**, enter: `average([]) raises ZeroDivisionError. Intended behavior: raise ValueError("empty input") for an empty list. Suggest a minimal fix and explain the evidence.` Select Python, review the sharing consent, and click **Analyze Bug once**. Do not retry automatically.
+4. Expected browser request: one authenticated `POST /api/analyze` with `{files:[{path:"average.py",content:...}], language:"python", error:..., consent:true}`. The server makes one Gemini `generateContent` request with the configured model, untrusted input JSON, system instructions and the report JSON schema. The key never goes to the browser.
+5. Expected model structure: `errorSummary, suspectedRootCause, explanation, relatedFiles:[{path,lines}], changes:[{path,oldText,newText,explanation}], warnings, limitations`. The server validates this, derives corrected code/diffs, and returns `{report}` with provider/model, metadata, and **VERIFICATION_UNAVAILABLE** for Python. A plausible answer is not proof the fix works; inspect the evidence and minimal replacement.
+6. Inspect the report, copy/download the proposed patch, and check Google AI Studio usage for the single request and unchanged Free tier. If quota/model access fails, stop and review configuration; do not enable billing. Live diagnosis quality and actual key/model access remain unverified until this procedure succeeds.
 
 ## Languages and verification
 
@@ -79,11 +102,11 @@ Model edits must target distinct submitted source files and match one original t
 - `POST /api/analyze`: JSON `{files:[{path,content}], language?, error?, consent:true}`; returns `{report}` or a safe `{error:{code,message}}` envelope.
 - Mutations require same-origin browser requests and the configured bearer access token. Server errors do not return provider bodies, keys, or complete submitted source. No source is logged by application code.
 
-Vercel can use the Next.js preset with `npm ci` and `npm run build`. Set the four server variables above, keep the root at this repository, and use a current Node 22/24 runtime. API routes declare Node.js runtime and 15/60-second upload/analysis duration budgets. Choose a hosting plan supporting those budgets. Inputs remain below Vercel request ceilings. There is no persistent filesystem, Docker, or separate Phase 2 backend requirement. Monaco assets are copied to the same-origin public directory during postinstall.
+Vercel can use the Next.js preset with `npm ci` and `npm run build`. Set AI_PROVIDER, GEMINI_API_KEY, GEMINI_MODEL and BUG_MATE_ACCESS_TOKEN from the server variables above, keep the root at this repository, and use a current Node 22/24 runtime. API routes declare Node.js runtime and 15/60-second upload/analysis duration budgets. Choose a hosting plan supporting those budgets. Inputs remain below Vercel request ceilings. There is no persistent filesystem, Docker, or separate Phase 2 backend requirement. Monaco assets are copied to the same-origin public directory during postinstall.
 
 The shared workspace token is an interim access gate, not multi-user authentication. Reports are never stored on the server or shared with other users by an API. Session storage is private to the browser context, but same-device users and browser session restoration remain under browser control. At most five reports are retained, trimmed around 1.5 million serialized characters; quota failures keep the report visible only in the current component. Clearing history removes stored code and reports. There is no PostgreSQL integration yet.
 
-Analysis and uploads have instance-local request budgets (10 and 30 requests/minute). These are best-effort abuse protection only: serverless instances and restarts reset them. Before a public launch, enable deployment protection, provider spending limits, and durable authenticated rate limiting. Do not expose the shared-token workspace as a public multi-tenant service.
+Analysis and uploads have instance-local request budgets (10 and 30 requests/minute). These are best-effort abuse protection only: serverless instances and restarts reset them. Before a public launch, enable deployment protection, keep Google billing disabled, and add and durable authenticated rate limiting. Do not expose the shared-token workspace as a public multi-tenant service.
 
 No deployment is performed automatically. Owner approval is required.
 
@@ -98,7 +121,7 @@ src/lib/engine/languages.ts            Extensible language registry and detectio
 src/lib/engine/{input,security,zip}.ts  Bounded validation, redaction and ZIP inspection
 src/lib/engine/{schemas,report}.ts      Runtime schemas, patch validation and reports
 src/lib/engine/http.ts                 Access gate, bounded request reads, error envelopes
-src/services/ai/                       Provider interface, OpenAI adapter, handler
+src/services/ai/                       Provider factory, Gemini/OpenAI adapters, handler
 src/services/debugging/                Syntax checks and future isolated-runner interface
 src/services/storage/                 Session adapter and future owner-scoped DB interface
 tests/fixtures/                        Five language examples and hostile ZIP builder
@@ -114,7 +137,7 @@ npm run build
 npm run test:smoke
 ```
 
-Use Node 24 for the built-in TypeScript test runner. Playwright starts a temporary production server on port 3100 with a **test-only** access token and an empty provider key. Install Chromium (`npx playwright install chromium`), or select installed Edge in PowerShell with `$env:PLAYWRIGHT_CHANNEL='msedge'`. Browser tests cover real upload/API errors and test-only intercepted analysis for results, downloads, and session history. No mocked analysis handler exists in the application. Unit tests inject mocked HTTP/provider responses only in test code. These tests validate integration and safety, not real LLM accuracy.
+Use Node 24 for the built-in TypeScript test runner. Playwright starts a temporary production server on port 3100 with a **test-only** access token and an empty Gemini and OpenAI provider keys. Install Chromium (`npx playwright install chromium`), or select installed Edge in PowerShell with `$env:PLAYWRIGHT_CHANNEL='msedge'`. Browser tests cover real upload/API errors and test-only intercepted analysis for results, downloads, and session history. No mocked analysis handler exists in the application. Unit tests inject mocked HTTP/provider responses only in test code. These tests validate integration and safety, not real LLM accuracy.
 
 For normal production locally, configure the environment, then run `npm run build` and `npm start` on port 3000. `npm run format` formats source. See VERIFICATION.md for the last checks actually run.
 

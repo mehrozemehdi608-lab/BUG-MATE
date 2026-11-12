@@ -346,7 +346,10 @@ export function InvestigationWorkspace() {
             <label htmlFor="error-input" className="field-label">
               What went wrong?
             </label>
-            <p>Compiler errors, stack traces, or failing tests.</p>
+            <p>
+              Compiler errors, stack traces, failing tests, and debugging
+              context.
+            </p>
             <textarea
               id="error-input"
               maxLength={20000}
@@ -366,8 +369,8 @@ export function InvestigationWorkspace() {
           disabled={Boolean(busy)}
           onChange={(e) => setConsent(e.target.checked)}
         />
-        I consent to share this code and error log with the configured AI
-        provider. I have reviewed it for sensitive data.
+        I consent to share this code and debugging context with the configured
+        AI provider. I have reviewed it for sensitive data.
       </label>
       <div className="analyze-bar">
         <p>

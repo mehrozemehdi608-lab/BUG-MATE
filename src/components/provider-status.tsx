@@ -42,7 +42,7 @@ export function ProviderStatusPanel() {
           {status.provider} · {status.model}.{" "}
           {status.configured
             ? "Credentials are present; actual service availability is checked when you analyze."
-            : "Set server-side OPENAI_API_KEY to enable real analysis."}{" "}
+            : `Set server-side ${status.provider === "gemini" ? "GEMINI_API_KEY" : "OPENAI_API_KEY"} to enable real analysis.`}{" "}
           {status.accessRequired
             ? "Workspace access token required for uploads and analysis."
             : "Local development access enabled."}
