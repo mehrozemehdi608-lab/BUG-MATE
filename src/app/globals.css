@@ -537,14 +537,6 @@ footer .logo-icon {
   display: flex;
   justify-content: space-between;
 }
-.sidebar-bottom > span {
-  font-size: 10px;
-  color: var(--muted);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 22px 8px 0;
-}
 .app-content {
   margin-left: 235px;
   flex: 1;
