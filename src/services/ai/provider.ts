@@ -11,7 +11,7 @@ export function providerConfiguration(
     provider,
     model:
       provider === "gemini"
-        ? env.GEMINI_MODEL?.trim() || "gemini-2.5-flash-lite"
+        ? env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite"
         : env.OPENAI_MODEL?.trim() || "gpt-4.1-mini",
     configured:
       provider === "gemini"

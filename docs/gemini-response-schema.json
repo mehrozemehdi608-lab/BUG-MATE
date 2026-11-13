@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "errorSummary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12000
+    },
+    "suspectedRootCause": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12000
+    },
+    "explanation": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12000
+    },
+    "relatedFiles": {
+      "maxItems": 20,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          },
+          "lines": {
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "required": ["path", "lines"],
+        "additionalProperties": false
+      }
+    },
+    "changes": {
+      "maxItems": 5,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          },
+          "oldText": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 30000
+          },
+          "newText": {
+            "type": "string",
+            "maxLength": 30000
+          },
+          "explanation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          }
+        },
+        "required": ["path", "oldText", "newText", "explanation"],
+        "additionalProperties": false
+      }
+    },
+    "warnings": {
+      "maxItems": 20,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 12000
+      }
+    },
+    "limitations": {
+      "minItems": 1,
+      "maxItems": 20,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 12000
+      }
+    }
+  },
+  "required": [
+    "errorSummary",
+    "suspectedRootCause",
+    "explanation",
+    "relatedFiles",
+    "changes",
+    "warnings",
+    "limitations"
+  ],
+  "additionalProperties": false
+}

@@ -3,12 +3,17 @@ import {
   type GenerateContentParameters,
   type GenerateContentResponse,
 } from "@google/genai";
-import { z } from "zod";
 import { aiReportSchema } from "../../lib/engine/schemas.ts";
 import { AppError } from "../../lib/engine/security.ts";
 import type { AnalysisInput } from "../../lib/engine/input.ts";
 import type { AnalysisProvider } from "./types.ts";
-import { SYSTEM } from "./prompt.ts";
+import { SYSTEM, JSON_REPORT_INSTRUCTIONS } from "./prompt.ts";
+import {
+  geminiDiagnostic,
+  logGeminiDiagnostic,
+  type GeminiDiagnostic,
+  type GeminiFailureStage,
+} from "./diagnostics.ts";
 
 type Generate = (
   request: GenerateContentParameters,
@@ -46,24 +51,28 @@ const budget = createGeminiBudget();
 export class GeminiProvider implements AnalysisProvider {
   name = "gemini";
   model: string;
-  private generate: Generate;
+  private createGenerate: () => Generate;
   private reserve: () => void;
+  private diagnostic: (event: GeminiDiagnostic) => void;
   constructor(
     key: string,
     model: string,
     generate?: Generate,
     reserve = budget,
+    diagnostic = logGeminiDiagnostic,
   ) {
     this.model = model;
     this.reserve = reserve;
-    this.generate =
-      generate ??
-      ((request) =>
-        new GoogleGenAI({
-          apiKey: key,
-          vertexai: false,
-          httpOptions: { timeout: 45000, retryOptions: { attempts: 1 } },
-        }).models.generateContent(request));
+    this.diagnostic = diagnostic;
+    this.createGenerate = () => {
+      if (generate) return generate;
+      const client = new GoogleGenAI({
+        apiKey: key,
+        vertexai: false,
+        httpOptions: { timeout: 45000, retryOptions: { attempts: 1 } },
+      });
+      return (request) => client.models.generateContent(request);
+    };
   }
   async analyze(input: AnalysisInput, signal?: AbortSignal): Promise<unknown> {
     const contents = JSON.stringify({
@@ -85,23 +94,30 @@ export class GeminiProvider implements AnalysisProvider {
       AbortSignal.timeout(45000),
       ...(signal ? [signal] : []),
     ]);
+    let stage: GeminiFailureStage = "preflight";
+    let sdkRequestInitiated = false;
     try {
       combined.throwIfAborted();
       this.reserve();
-      const response = await this.generate({
+      stage = "request_formatting";
+      const request: GenerateContentParameters = {
         model: this.model,
         contents,
         config: {
-          systemInstruction: SYSTEM,
+          systemInstruction: `${SYSTEM}\n${JSON_REPORT_INSTRUCTIONS}`,
           responseMimeType: "application/json",
-          responseJsonSchema: z.toJSONSchema(aiReportSchema),
           maxOutputTokens: 8192,
-          candidateCount: 1,
           automaticContinuation: false,
           abortSignal: combined,
           httpOptions: { timeout: 45000, retryOptions: { attempts: 1 } },
         },
-      });
+      };
+      stage = "sdk_initialization";
+      const generate = this.createGenerate();
+      stage = "sdk_request";
+      sdkRequestInitiated = true;
+      const response = await generate(request);
+      stage = "response_validation";
       if (
         response.promptFeedback?.blockReason ||
         response.candidates?.[0]?.finishReason !== "STOP"
@@ -119,6 +135,7 @@ export class GeminiProvider implements AnalysisProvider {
           502,
         );
       let parsed: unknown;
+      stage = "json_parsing";
       try {
         parsed = JSON.parse(text);
       } catch {
@@ -128,6 +145,7 @@ export class GeminiProvider implements AnalysisProvider {
           502,
         );
       }
+      stage = "schema_validation";
       const result = aiReportSchema.safeParse(parsed);
       if (!result.success)
         throw new AppError(
@@ -137,6 +155,11 @@ export class GeminiProvider implements AnalysisProvider {
         );
       return result.data;
     } catch (error) {
+      try {
+        this.diagnostic(geminiDiagnostic(error, stage, sdkRequestInitiated));
+      } catch {
+        /* Logging must not change API behavior. */
+      }
       if (error instanceof AppError) throw error;
       if (
         combined.aborted ||
@@ -152,7 +175,13 @@ export class GeminiProvider implements AnalysisProvider {
         typeof error === "object" && error !== null && "status" in error
           ? Number(error.status)
           : 0;
-      if ([400, 401, 403].includes(status))
+      if (status === 400)
+        throw new AppError(
+          "PROVIDER_BAD_REQUEST",
+          "Gemini rejected the request configuration. No report was created. The owner can check sanitized server diagnostics before retrying.",
+          502,
+        );
+      if ([401, 403].includes(status))
         throw new AppError(
           "PROVIDER_AUTH",
           "Gemini rejected the credentials or request configuration. Check the server API key, project permissions and model; do not enable billing.",

@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { GenerateContentResponse, FinishReason } from "@google/genai";
+import {
+  GoogleGenAI,
+  GenerateContentResponse,
+  FinishReason,
+} from "@google/genai";
 import {
   GeminiProvider,
   createGeminiBudget,
@@ -12,6 +16,8 @@ import {
 import { createAnalyzeHandler } from "../src/services/ai/handler.ts";
 import { parseAnalysisInput } from "../src/lib/engine/input.ts";
 import { AppError } from "../src/lib/engine/security.ts";
+import { aiReportSchema } from "../src/lib/engine/schemas.ts";
+import { JSON_REPORT_INSTRUCTIONS } from "../src/services/ai/prompt.ts";
 import { debuggingFixtures, mockAIReport } from "./fixtures/debugging.ts";
 
 test("Google key patterns are redacted from submitted source and debugging context", () => {
@@ -40,8 +46,143 @@ function response(text: string, finishReason = FinishReason.STOP) {
 const code = (expected: string) => (error: unknown) =>
   error instanceof AppError && error.code === expected;
 
+test("installed SDK sends JSON MIME-only generation with the report contract in system instructions", async () => {
+  let calls = 0;
+  const client = new GoogleGenAI({
+    apiKey: "test-only-not-a-key",
+    vertexai: false,
+    httpOptions: {
+      // Fail closed to a local unused port if custom transport is ever ignored.
+      baseUrl: "http://127.0.0.1:1/",
+      retryOptions: { attempts: 1 },
+      fetch: async (url, options) => {
+        calls++;
+        assert.equal(
+          new URL(String(url)).pathname,
+          "/v1/models/gemini-3.5-flash-lite:generateContent",
+        );
+        assert.equal(options?.method, "POST");
+        const body = JSON.parse(String(options?.body));
+        assert.equal(
+          body.generationConfig.responseMimeType,
+          "application/json",
+        );
+        assert.equal(
+          Object.hasOwn(body.generationConfig, "candidateCount"),
+          false,
+        );
+        assert.equal(body.contents.at(-1).role, "user");
+        for (const key of ["temperature", "topP", "topK", "responseSchema"])
+          assert.equal(Object.hasOwn(body.generationConfig, key), false);
+        assert.equal(
+          Object.hasOwn(body.generationConfig, "responseJsonSchema"),
+          false,
+        );
+        assert.deepEqual(Object.keys(body.generationConfig).sort(), [
+          "maxOutputTokens",
+          "responseMimeType",
+        ]);
+        assert.equal(body.generationConfig.maxOutputTokens, 8192);
+        assert.ok(body.systemInstruction.parts[0].text.includes("untrusted"));
+        assert.ok(
+          body.systemInstruction.parts[0].text.includes(
+            JSON_REPORT_INSTRUCTIONS,
+          ),
+        );
+        assert.equal(
+          body.contents[0].parts[0].text.includes("primaryLanguage"),
+          true,
+        );
+        return new Response(
+          JSON.stringify({
+            candidates: [
+              {
+                finishReason: "STOP",
+                content: {
+                  role: "model",
+                  parts: [{ text: JSON.stringify(mockAIReport()) }],
+                },
+              },
+            ],
+          }),
+          { headers: { "content-type": "application/json" } },
+        );
+      },
+    },
+  });
+  const provider = new GeminiProvider(
+    "test-only",
+    "gemini-3.5-flash-lite",
+    (request) => client.models.generateContent(request),
+    () => {},
+  );
+  assert.deepEqual(await provider.analyze(input()), mockAIReport());
+  assert.equal(calls, 1);
+});
+
+test("JSON mode prompt contract includes all strict report fields without adding defaults or verification", () => {
+  const shape = JSON.parse(
+    JSON_REPORT_INSTRUCTIONS.split("\n").find((line) => line.startsWith("{"))!,
+  );
+  assert.deepEqual(Object.keys(shape), Object.keys(aiReportSchema.shape));
+  assert.equal(aiReportSchema.safeParse(shape).success, true);
+  assert.equal(
+    aiReportSchema.safeParse({ ...shape, errorSummary: undefined }).success,
+    false,
+  );
+  assert.equal(
+    aiReportSchema.safeParse({ ...shape, verification: "TEST_VERIFIED" })
+      .success,
+    false,
+  );
+});
+
+test("inclusive line bounds preserve strict report validation and string/object/array constraints", () => {
+  for (const value of [-1, 0, 0.5, 1.5, "1", Number.MAX_SAFE_INTEGER + 1]) {
+    const report = mockAIReport();
+    const raw = {
+      ...report,
+      relatedFiles: [{ path: report.relatedFiles[0].path, lines: [value] }],
+    };
+    assert.equal(aiReportSchema.safeParse(raw).success, false);
+  }
+  for (const value of [1, 2, Number.MAX_SAFE_INTEGER]) {
+    const report = mockAIReport();
+    report.relatedFiles[0].lines = [value];
+    assert.equal(aiReportSchema.safeParse(report).success, true);
+  }
+  assert.equal(
+    aiReportSchema.safeParse({ ...mockAIReport(), errorSummary: "" }).success,
+    false,
+  );
+  assert.equal(
+    aiReportSchema.safeParse({
+      ...mockAIReport(),
+      explanation: "x".repeat(12001),
+    }).success,
+    false,
+  );
+  assert.equal(
+    aiReportSchema.safeParse({ ...mockAIReport(), extra: "unexpected" })
+      .success,
+    false,
+  );
+  assert.equal(
+    aiReportSchema.safeParse({ ...mockAIReport(), limitations: [] }).success,
+    false,
+  );
+  assert.equal(
+    aiReportSchema.safeParse({
+      ...mockAIReport(),
+      changes: Array(6).fill(mockAIReport().changes[0]),
+    }).success,
+    false,
+  );
+});
+
 test("Gemini is default; configuration selects only the requested provider and never leaks keys", () => {
   assert.equal(providerConfiguration({}).provider, "gemini");
+  assert.equal(providerConfiguration({}).model, "gemini-3.5-flash-lite");
   assert.equal(providerConfiguration({}).configured, false);
   assert.throws(() => createProvider({}), code("PROVIDER_NOT_CONFIGURED"));
   assert.equal(
@@ -77,16 +218,21 @@ for (const fixture of debuggingFixtures)
     let calls = 0;
     const provider = new GeminiProvider(
       "test-only",
-      "gemini-2.5-flash-lite",
+      "gemini-3.5-flash-lite",
       async (request) => {
         calls++;
-        assert.equal(request.model, "gemini-2.5-flash-lite");
+        assert.equal(request.model, "gemini-3.5-flash-lite");
         const payload = JSON.parse(String(request.contents));
         assert.equal(payload.primaryLanguage, fixture.language);
         assert.equal(payload.files[0].content, fixture.original);
         assert.equal(payload.error, fixture.error);
         assert.equal(request.config?.responseMimeType, "application/json");
-        assert.ok(request.config?.responseJsonSchema);
+        assert.equal(request.config?.responseJsonSchema, undefined);
+        assert.equal(request.config?.responseSchema, undefined);
+        assert.match(
+          String(request.config?.systemInstruction),
+          /exactly these seven required keys/,
+        );
         assert.equal(request.config?.automaticContinuation, false);
         assert.equal(request.config?.httpOptions?.retryOptions?.attempts, 1);
         assert.equal(request.config?.httpOptions?.timeout, 45000);
@@ -154,7 +300,7 @@ test("Gemini rejects invalid JSON, schema violations, empty and incomplete outpu
 
 test("Gemini maps auth, model, quota, downtime and timeouts safely without retries", async () => {
   for (const [status, expected] of [
-    [400, "PROVIDER_AUTH"],
+    [400, "PROVIDER_BAD_REQUEST"],
     [401, "PROVIDER_AUTH"],
     [403, "PROVIDER_AUTH"],
     [404, "PROVIDER_MODEL"],

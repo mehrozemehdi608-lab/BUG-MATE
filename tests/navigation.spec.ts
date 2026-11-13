@@ -58,7 +58,7 @@ test("landing, dashboard, history filters, demo distinction and theme persistenc
   ).toBeVisible();
   await page.getByRole("link", { name: "Settings", exact: true }).click();
   await expect(
-    page.getByText("gemini · gemini-2.5-flash-lite.", { exact: false }),
+    page.getByText("gemini · gemini-3.5-flash-lite.", { exact: false }),
   ).toBeVisible();
   await expect(
     page.getByText("Set server-side GEMINI_API_KEY", { exact: false }),

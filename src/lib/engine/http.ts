@@ -1,11 +1,47 @@
 import { timingSafeEqual } from "node:crypto";
 import { AppError } from "./security.ts";
+function trustedRequestOrigin(
+  request: Request,
+  env: Record<string, string | undefined>,
+) {
+  const url = new URL(request.url);
+  const host = request.headers.get("host");
+  // Next dev can construct request.url with localhost even when Host is 127.0.0.1.
+  // Only local development may recover the authority from an explicit loopback Host.
+  // Forwarded headers never establish trust here; production keeps the URL origin.
+  if (
+    env.NODE_ENV === "development" &&
+    url.protocol === "http:" &&
+    ["localhost", "127.0.0.1"].includes(url.hostname) &&
+    host
+  ) {
+    try {
+      const local = new URL(`http://${host}`);
+      if (
+        ["localhost", "127.0.0.1"].includes(local.hostname) &&
+        local.host === host &&
+        local.port === url.port &&
+        !local.username &&
+        !local.password &&
+        local.pathname === "/" &&
+        !local.search &&
+        !local.hash
+      )
+        return local.origin;
+    } catch {
+      /* Malformed Host fails closed below. */
+    }
+    return null;
+  }
+  if (host && host !== url.host) return null;
+  return url.origin;
+}
 export function checkAccess(
   request: Request,
   env: Record<string, string | undefined> = process.env,
 ) {
   const origin = request.headers.get("origin");
-  if (origin && origin !== new URL(request.url).origin)
+  if (origin && origin !== trustedRequestOrigin(request, env))
     throw new AppError(
       "ORIGIN_DENIED",
       "Cross-origin requests are not allowed.",

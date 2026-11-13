@@ -1,0 +1,85 @@
+{
+  "type": "object",
+  "properties": {
+    "errorSummary": {
+      "type": "string"
+    },
+    "suspectedRootCause": {
+      "type": "string"
+    },
+    "explanation": {
+      "type": "string"
+    },
+    "relatedFiles": {
+      "maxItems": 20,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "lines": {
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "required": ["path", "lines"],
+        "additionalProperties": false
+      }
+    },
+    "changes": {
+      "maxItems": 5,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "oldText": {
+            "type": "string"
+          },
+          "newText": {
+            "type": "string"
+          },
+          "explanation": {
+            "type": "string"
+          }
+        },
+        "required": ["path", "oldText", "newText", "explanation"],
+        "additionalProperties": false
+      }
+    },
+    "warnings": {
+      "maxItems": 20,
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "limitations": {
+      "minItems": 1,
+      "maxItems": 20,
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "errorSummary",
+    "suspectedRootCause",
+    "explanation",
+    "relatedFiles",
+    "changes",
+    "warnings",
+    "limitations"
+  ],
+  "additionalProperties": false
+}

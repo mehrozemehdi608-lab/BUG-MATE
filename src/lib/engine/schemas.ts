@@ -11,7 +11,9 @@ export const aiReportSchema = z
         z
           .object({
             path: z.string().min(1).max(180),
-            lines: z.array(z.number().int().positive()).max(30),
+            // Inclusive bounds use Gemini's documented JSON Schema subset.
+            // For integers, min(1) accepts exactly the same values as positive().
+            lines: z.array(z.number().int().min(1)).max(30),
           })
           .strict(),
       )
