@@ -180,13 +180,14 @@ test("inclusive line bounds preserve strict report validation and string/object/
   );
 });
 
-test("Gemini is default; configuration selects only the requested provider and never leaks keys", () => {
-  assert.equal(providerConfiguration({}).provider, "gemini");
-  assert.equal(providerConfiguration({}).model, "gemini-3.5-flash-lite");
+test("Groq is default; configuration selects only the requested provider and never leaks keys", () => {
+  assert.equal(providerConfiguration({}).provider, "groq");
+  assert.equal(providerConfiguration({}).model, "openai/gpt-oss-120b");
   assert.equal(providerConfiguration({}).configured, false);
   assert.throws(() => createProvider({}), code("PROVIDER_NOT_CONFIGURED"));
   assert.equal(
     createProvider({
+      AI_PROVIDER: "gemini",
       GEMINI_API_KEY: "test-only",
       GEMINI_MODEL: "custom-model",
     }).model,
@@ -206,8 +207,18 @@ test("Gemini is default; configuration selects only the requested provider and n
     false,
   );
   assert.equal(
+    providerConfiguration({
+      AI_PROVIDER: "gemini",
+      GEMINI_API_KEY: "private-test-value",
+    }).configured,
+    true,
+  );
+  assert.equal(
     JSON.stringify(
-      providerConfiguration({ GEMINI_API_KEY: "private-test-value" }),
+      providerConfiguration({
+        AI_PROVIDER: "gemini",
+        GEMINI_API_KEY: "private-test-value",
+      }),
     ).includes("private-test-value"),
     false,
   );

@@ -23,6 +23,11 @@ export function useProviderStatus() {
   }, []);
   return status;
 }
+const providerKeyNames: Record<string, string> = {
+  groq: "GROQ_API_KEY",
+  gemini: "GEMINI_API_KEY",
+  openai: "OPENAI_API_KEY",
+};
 export function ProviderStatusPanel() {
   const status = useProviderStatus();
   return (
@@ -38,15 +43,23 @@ export function ProviderStatusPanel() {
         </span>
       </div>
       {status && (
-        <p>
-          {status.provider} · {status.model}.{" "}
-          {status.configured
-            ? "Credentials are present; actual service availability is checked when you analyze."
-            : `Set server-side ${status.provider === "gemini" ? "GEMINI_API_KEY" : "OPENAI_API_KEY"} to enable real analysis.`}{" "}
-          {status.accessRequired
-            ? "Workspace access token required for uploads and analysis."
-            : "Local development access enabled."}
-        </p>
+        <>
+          <p>
+            {status.provider} · {status.model}.{" "}
+            {status.configured
+              ? "Credentials are present; actual service availability is checked when you analyze."
+              : `Set server-side ${providerKeyNames[status.provider] ?? "provider API key"} to enable real analysis.`}{" "}
+            {status.accessRequired
+              ? "Workspace access token required for uploads and analysis."
+              : "Local development access enabled."}
+          </p>
+          <p>
+            Provider selection is server-side. Set AI_PROVIDER=groq for the
+            primary provider or AI_PROVIDER=gemini for the secondary provider,
+            then restart the server. Changing the environment at runtime does
+            not switch providers.
+          </p>
+        </>
       )}
     </>
   );
