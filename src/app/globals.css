@@ -684,6 +684,8 @@ footer .logo-icon {
 }
 .investigation-card h3 {
   font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
 }
 .investigation-card p {
   margin: 6px 0 0;
