@@ -521,6 +521,11 @@ footer .logo-icon {
   border-color: var(--line);
   transform: translateX(2px);
 }
+.sidebar nav a.active:hover {
+  color: #b8c6ff;
+  background: var(--soft);
+  border-color: #6887ff65;
+}
 .sidebar-bottom {
   margin-top: auto;
   padding-top: 30px;
