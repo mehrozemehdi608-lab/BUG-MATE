@@ -517,7 +517,9 @@ footer .logo-icon {
 }
 .sidebar nav a:hover {
   color: var(--text);
-  background: var(--panel);
+  background: var(--panel2);
+  border-color: var(--line);
+  transform: translateX(2px);
 }
 .sidebar-bottom {
   margin-top: auto;
