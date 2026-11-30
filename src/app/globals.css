@@ -559,6 +559,8 @@ footer .logo-icon {
   justify-content: space-between;
   padding: 0 40px;
   font-size: 11px;
+  background: var(--panel);
+  box-shadow: 0 4px 20px #00000012;
 }
 .app-topbar .muted {
   margin-left: 12px;
