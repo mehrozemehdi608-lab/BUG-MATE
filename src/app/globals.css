@@ -734,8 +734,9 @@ footer .logo-icon {
   justify-content: space-between;
   gap: 15px;
   border-bottom: 1px solid var(--line);
-  padding: 13px 0;
+  padding: 15px 0;
   font-size: 11px;
+  transition: color 0.2s ease;
 }
 .status-row:last-child {
   border: 0;
