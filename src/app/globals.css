@@ -580,7 +580,10 @@ footer .logo-icon {
   font-size: 9px;
 }
 .page-heading h1 {
-  font-size: 31px;
+  font-size: 32px;
+  font-weight: 750;
+  letter-spacing: -1.2px;
+  line-height: 1.2;
 }
 .page-heading p {
   font-size: 12px;
