@@ -660,7 +660,7 @@ footer .logo-icon {
 }
 .investigation-list {
   display: grid;
-  gap: 12px;
+  gap: 14px;
 }
 .investigation-card {
   display: flex;
