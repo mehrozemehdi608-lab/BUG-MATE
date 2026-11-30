@@ -743,12 +743,13 @@ footer .logo-icon {
 }
 .app-footer {
   border-top: 1px solid var(--line);
-  padding: 20px 40px;
+  padding: 22px 40px;
   display: flex;
   justify-content: space-between;
   font-size: 9px;
   color: var(--muted);
-  letter-spacing: 0.5px;
+  letter-spacing: 0.6px;
+  background: var(--bg);
 }
 .workspace-grid {
   display: grid;
