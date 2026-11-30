@@ -586,8 +586,10 @@ footer .logo-icon {
   line-height: 1.2;
 }
 .page-heading p {
-  font-size: 12px;
-  margin: 13px 0 0;
+  font-size: 13px;
+  line-height: 1.75;
+  margin: 14px 0 0;
+  max-width: 650px;
 }
 .heading-row {
   display: flex;
