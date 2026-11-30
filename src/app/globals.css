@@ -677,9 +677,10 @@ footer .logo-icon {
 }
 .file-icon {
   background: var(--soft);
-  padding: 13px;
-  border-radius: 8px;
-  color: #95a9f8;
+  padding: 14px;
+  border-radius: 10px;
+  color: #9db2ff;
+  border: 1px solid #6887ff30;
 }
 .investigation-card h3 {
   font-size: 13px;
