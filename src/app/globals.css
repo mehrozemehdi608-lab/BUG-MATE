@@ -603,14 +603,14 @@ footer .logo-icon {
 .notice {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 12px 16px;
-  border: 1px solid #6b84ca30;
-  background: #6589ff07;
-  border-radius: 7px;
-  color: #95a5c6;
+  gap: 12px;
+  padding: 14px 18px;
+  border: 1px solid #6887ff38;
+  background: linear-gradient(110deg, #6887ff12, #6887ff05);
+  border-radius: 9px;
+  color: #a8b7dd;
   font-size: 11px;
-  margin-bottom: 26px;
+  margin-bottom: 28px;
 }
 .workspace-banner {
   display: flex;
