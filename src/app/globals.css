@@ -511,8 +511,9 @@ footer .logo-icon {
 }
 .sidebar nav a.active {
   background: var(--soft);
-  border-color: #5572c52b;
-  color: #9db1ff;
+  border-color: #6887ff45;
+  color: #a5b7ff;
+  box-shadow: inset 3px 0 0 #6887ff;
 }
 .sidebar nav a:hover {
   color: var(--text);
