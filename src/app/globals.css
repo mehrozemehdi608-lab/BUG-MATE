@@ -616,12 +616,15 @@ footer .logo-icon {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 32px 40px;
-  border: 1px solid #33446a;
-  border-radius: 10px;
-  background: linear-gradient(115deg, #19223a70, #10172230);
-  margin-bottom: 35px;
+  padding: 36px 42px;
+  border: 1px solid #6887ff45;
+  border-radius: 13px;
+  background:
+    radial-gradient(ellipse at 85% 50%, #6887ff1c, transparent 55%),
+    linear-gradient(115deg, var(--soft), var(--panel));
+  margin-bottom: 38px;
   gap: 25px;
+  box-shadow: 0 12px 35px #00000018;
 }
 .workspace-banner h2 {
   font-size: 30px;
